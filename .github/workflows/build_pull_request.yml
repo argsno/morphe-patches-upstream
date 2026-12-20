@@ -13,7 +13,7 @@ jobs:
   release:
     name: Build
     permissions:
-      contents: read
+      contents: write
       # settings.gradle.kts reads GitHub Packages with this token.
       packages: read
     runs-on: ubuntu-latest
@@ -52,3 +52,18 @@ jobs:
         with:
           archive: false
           path: patches/build/libs
+
+      # Temporary: publish the built bundle as a dev prerelease server-side,
+      # so the .mpp never has to be downloaded to a local machine first.
+      - name: Create dev prerelease
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.7.0-dev.6 \
+            patches/build/libs/patches-2.7.0-dev.6.mpp \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "v2.7.0-dev.6 (caption channel memory test build)" \
+            --notes "Dev prerelease for device testing of PR #6750 (YouTube captions: remember caption choices by channel). Both options are opt-in and off by default. Not yet device-tested."
