@@ -45,6 +45,8 @@ jobs:
       # buildAndroid adds DEX to the jar in place. A later JVM task can recreate
       # that same archive without DEX, so Android packaging must run last.
       - name: Build Android bundle
+        env:
+          MORPHE_SIGNING_KEY: ${{ secrets.MORPHE_SIGNING_KEY }}
         run: ./gradlew :patches:buildAndroid -PpatchesName="Morphe Test Build" --no-daemon
 
       - name: Upload artifacts
@@ -60,10 +62,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v2.7.0-dev.6-argsno.1 \
-            patches/build/libs/patches-2.7.0-dev.6-argsno.1.mpp \
+          gh release create v2.7.0-dev.6-argsno.2 \
+            patches/build/libs/patches-2.7.0-dev.6-argsno.2.mpp \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "v2.7.0-dev.6-argsno.1 (caption channel memory test build)" \
+            --title "v2.7.0-dev.6-argsno.2 (caption channel memory test build)" \
             --notes "Dev prerelease for device testing of PR #6750 (YouTube captions: remember caption choices by channel). Both options are opt-in and off by default. Not yet device-tested."
