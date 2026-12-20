@@ -62,10 +62,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v2.7.0-dev.6-argsno.2 \
-            patches/build/libs/patches-2.7.0-dev.6-argsno.2.mpp \
+          gh release create v2.7.0-dev.10-argsno.3 \
+            patches/build/libs/patches-2.7.0-dev.10-argsno.3.mpp \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "v2.7.0-dev.6-argsno.2 (caption channel memory test build)" \
-            --notes "Dev prerelease for device testing of PR #6750 (YouTube captions: remember caption choices by channel). Both options are opt-in and off by default. Not yet device-tested."
+            --title "v2.7.0-dev.10-argsno.3 (caption channel memory test build)" \
+            --notes "Dev prerelease for device testing of PR #6750 (YouTube captions: remember caption choices by channel). Both options are opt-in and off by default. Device-tested, synced with upstream dev.10."
