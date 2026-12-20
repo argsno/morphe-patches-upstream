@@ -19,6 +19,7 @@ import app.morphe.patches.music.misc.litho.filter.lithoFilterPatch
 import app.morphe.patches.music.misc.settings.PreferenceScreen
 import app.morphe.patches.music.misc.settings.settingsPatch
 import app.morphe.patches.music.shared.Constants.COMPATIBILITY_YOUTUBE_MUSIC
+import app.morphe.patches.shared.layout.comments.hookCommentsInfoButton
 import app.morphe.patches.shared.misc.litho.filter.addLithoFilter
 import app.morphe.patches.shared.misc.settings.preference.InputType
 import app.morphe.patches.shared.misc.settings.preference.PreferenceCategory
@@ -111,7 +112,6 @@ val hideLayoutComponentsPatch = patch(
                     SwitchPreference("morphe_music_hide_comments_timestamp_button", titleKey = "morphe_hide_comments_timestamp_button_title")
                 )
             ),
-            SwitchPreference("morphe_music_hide_audio_video_toggle"),
             PreferenceCategory(
                 titleKey = "morphe_music_hide_lyrics_panel_category_title",
                 preferences = setOf(
@@ -122,8 +122,12 @@ val hideLayoutComponentsPatch = patch(
                     SwitchPreference("morphe_music_hide_lyrics_translate_button", titleKey = "morphe_hide_translate_button_title")
                 )
             ),
+        )
+
+        PreferenceScreen.PLAYER_BUTTONS.addPreferences(
+            SwitchPreference("morphe_music_hide_audio_video_toggle"),
             SwitchPreference("morphe_music_hide_repeat_button"),
-            SwitchPreference("morphe_music_hide_shuffle_button"),
+            SwitchPreference("morphe_music_hide_shuffle_button")
         )
 
         addLithoFilter(COMMENTS_FILTER)
@@ -162,17 +166,7 @@ val hideLayoutComponentsPatch = patch(
         // endregion
 
         // region hide comments info button
-        InformationButtonFingerprint.let {
-            it.method.apply {
-                val checkCastIndex = it.instructionMatches[1].index
-                val viewRegister = getInstruction<OneRegisterInstruction>(checkCastIndex).registerA
-
-                addInstruction(
-                    checkCastIndex + 1,
-                    "invoke-static { v$viewRegister }, $COMMENTS_FILTER->hideCommentsInfoButton(Landroid/view/View;)V"
-                )
-            }
-        }
+        hookCommentsInfoButton("$COMMENTS_FILTER->hideCommentsInfoButton(Landroid/view/View;)V")
         //endregion
 
         // region hide repeat button

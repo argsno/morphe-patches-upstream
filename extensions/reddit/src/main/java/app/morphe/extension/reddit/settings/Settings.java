@@ -9,6 +9,7 @@ package app.morphe.extension.reddit.settings;
 
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
+import static app.morphe.extension.shared.settings.Setting.ImportExport;
 import static app.morphe.extension.shared.settings.Setting.migrateOldSettingToNew;
 import static app.morphe.extension.shared.settings.Setting.parent;
 import static app.morphe.extension.shared.settings.Setting.parentNot;
@@ -31,6 +32,7 @@ import app.morphe.extension.reddit.patches.GlassNavigationBarPatch.GlassSearchBu
 import app.morphe.extension.reddit.patches.GlassNavigationBarPatch.GlassStrength;
 import app.morphe.extension.reddit.patches.GlassNavigationBarPatch.GlassStyle;
 import app.morphe.extension.reddit.patches.HideNavigationButtonsPatch;
+import app.morphe.extension.reddit.patches.HideViewedPostsPatch.ViewedPosts;
 import app.morphe.extension.reddit.patches.PermanentNsfwPatch;
 import app.morphe.extension.reddit.patches.PostSidePanelPatch.FeedDim;
 import app.morphe.extension.reddit.patches.PostSidePanelPatch.PanelWidth;
@@ -39,6 +41,8 @@ import app.morphe.extension.reddit.patches.QuickButtonsPatch.QuickButton;
 import app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.CustomShareLinkDomainAvailability;
 import app.morphe.extension.reddit.patches.SanitizeSharingLinksPatch.ShareLinkDomain;
 import app.morphe.extension.reddit.patches.ShowViewCountPatch.ViewCount;
+import app.morphe.extension.reddit.patches.SwipePostsPatch.SwipeAction;
+import app.morphe.extension.reddit.patches.SwipePostsPatch.SwipePostsAvailability;
 import app.morphe.extension.reddit.patches.TabletGridFeedPatch.GridColumns;
 import app.morphe.extension.reddit.patches.ThemePatch.CustomColorAvailability;
 import app.morphe.extension.reddit.patches.ThemePatch.MaterialYouStrengthAvailability;
@@ -70,6 +74,10 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting FLAIR_FILTERS = new StringSetting("morphe_flair_filters", "");
     public static final BooleanSetting FLAIR_FILTERS_REMEMBER_SEEN = new BooleanSetting("morphe_flair_filters_remember_seen", FALSE);
+    public static final EnumSetting<ViewedPosts> HIDE_VIEWED_POSTS = new EnumSetting<>("morphe_hide_viewed_posts", ViewedPosts.OFF);
+    public static final BooleanSetting SWIPE_POSTS = new BooleanSetting("morphe_swipe_posts", FALSE, new SwipePostsAvailability());
+    public static final EnumSetting<SwipeAction> SWIPE_POSTS_RIGHT = new EnumSetting<>("morphe_swipe_posts_right", SwipeAction.SAVE, parent(SWIPE_POSTS));
+    public static final EnumSetting<SwipeAction> SWIPE_POSTS_LEFT = new EnumSetting<>("morphe_swipe_posts_left", SwipeAction.HIDE, parent(SWIPE_POSTS));
     /**
      * Regular expressions, one per line.
      */
@@ -152,7 +160,7 @@ public class Settings extends BaseSettings {
     /**
      * Cannot be turned off again, so it is not included with import/export.
      */
-    public static final BooleanSetting PERMANENTLY_DISABLE_NSFW = new BooleanSetting("morphe_permanently_disable_nsfw", FALSE, true, false,
+    public static final BooleanSetting PERMANENTLY_DISABLE_NSFW = new BooleanSetting("morphe_permanently_disable_nsfw", FALSE, true, ImportExport.EXCLUDE,
             "morphe_permanently_disable_nsfw_user_dialog_message", NSFW_NOT_PERMANENTLY_DISABLED) {
         @Override
         protected Boolean readFromJSON(JSONObject json, String importExportKey) {
@@ -205,6 +213,8 @@ public class Settings extends BaseSettings {
 
     // Miscellaneous
     public static final BooleanSetting ALLOW_VIDEO_DOWNLOADS = new BooleanSetting("morphe_allow_video_downloads", TRUE);
+    public static final BooleanSetting CHAT_BUBBLES = new BooleanSetting("morphe_chat_bubbles", TRUE);
+    public static final BooleanSetting DISABLE_NOTIFICATION_SWIPE_DELETE = new BooleanSetting("morphe_disable_notification_swipe_delete", FALSE, true);
     /**
      * JSON object of account names to their download options, which override the options below.
      */
@@ -215,14 +225,14 @@ public class Settings extends BaseSettings {
     /**
      * Highest app version that was ever launched. Used to detect an app downgrade.
      */
-    public static final StringSetting HIGHEST_APP_VERSION = new StringSetting("morphe_highest_app_version", "", false, false);
+    public static final StringSetting HIGHEST_APP_VERSION = new StringSetting("morphe_highest_app_version", "", false, ImportExport.EXCLUDE);
     public static final BooleanSetting OPEN_LINKS_DIRECTLY = new BooleanSetting("morphe_open_links_directly", TRUE);
     public static final BooleanSetting OPEN_LINKS_EXTERNALLY = new BooleanSetting("morphe_open_links_externally", TRUE);
     /**
      * Post side panel width dragged to, as a fraction of the feed width. 0 if not dragged
      * since the panel width was last chosen.
      */
-    public static final FloatSetting POST_SIDE_PANEL_DRAGGED_WIDTH = new FloatSetting("morphe_post_side_panel_dragged_width", 0f, false, false);
+    public static final FloatSetting POST_SIDE_PANEL_DRAGGED_WIDTH = new FloatSetting("morphe_post_side_panel_dragged_width", 0f, false, ImportExport.EXCLUDE);
     public static final EnumSetting<PrivateBrowsingMode> PRIVATE_BROWSING_MODE = new EnumSetting<>("morphe_private_browsing_mode", PrivateBrowsingMode.DEFAULT, true);
     public static final BooleanSetting REDGIFS_AUDIO = new BooleanSetting("morphe_redgifs_audio", TRUE, true, NSFW_NOT_PERMANENTLY_DISABLED);
     public static final BooleanSetting REDGIFS_HD = new BooleanSetting("morphe_redgifs_hd", FALSE, NSFW_NOT_PERMANENTLY_DISABLED);
@@ -319,7 +329,6 @@ public class Settings extends BaseSettings {
     private static final BooleanSetting DEPRECATED_HIDE_RECOMMENDED_COMMUNITIES_SHELF = new BooleanSetting("morphe_hide_recommended_communities_shelf", FALSE, true);
     private static final BooleanSetting DEPRECATED_HIDE_TRENDING_TODAY_SHELF = new BooleanSetting("morphe_hide_trending_today_shelf", FALSE, true);
     private static final BooleanSetting DEPRECATED_REPOST_BUTTON_DOWNLOAD = new BooleanSetting("morphe_repost_button_download", FALSE, true);
-    private static final BooleanSetting DEPRECATED_SANITIZE_URL_QUERY = new BooleanSetting("morphe_sanitize_url_query", TRUE);
     private static final BooleanSetting DEPRECATED_SHOW_VIEW_COUNT = new BooleanSetting("morphe_show_view_count", FALSE, true);
 
     static {
@@ -364,7 +373,6 @@ public class Settings extends BaseSettings {
 
         migrateOldSettingToNew(DEPRECATED_HIDE_RECOMMENDED_COMMUNITIES_SHELF, HIDE_COMMUNITIES_SHELF);
         migrateOldSettingToNew(DEPRECATED_HIDE_TRENDING_TODAY_SHELF, HIDE_TRENDING_SHELVES);
-        migrateOldSettingToNew(DEPRECATED_SANITIZE_URL_QUERY, SANITIZE_SHARING_LINKS);
         if (DEPRECATED_SHOW_VIEW_COUNT.get()) {
             VIEW_COUNT.save(ViewCount.SHOW);
             DEPRECATED_SHOW_VIEW_COUNT.resetToDefault();
